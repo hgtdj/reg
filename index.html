@@ -1,0 +1,4857 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>互联网科技刷题程序（完整版）- 所有题目展示</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: "Microsoft YaHei", "微软雅黑", sans-serif; background: #f5f5f5; padding: 20px; line-height: 1.6; }
+        .container { max-width: 1200px; margin: 0 auto 40px; background: #fff; padding: 30px; border-radius: 12px; box-shadow: 0 2px 15px rgba(0,0,0,0.08); }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; padding-bottom: 20px; border-bottom: 2px solid #eee; flex-wrap: wrap; gap: 15px; }
+        .title { font-size: 24px; color: #2d3748; font-weight: 700; }
+        .progress { font-size: 16px; color: #4a5568; display: flex; gap: 20px; }
+        .progress span { color: #3182ce; font-weight: 600; }
+        .question-card { margin-bottom: 30px; padding-bottom: 20px; border-bottom: 1px dashed #e2e8f0; }
+        .question-card:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+        .question-type { display: inline-block; padding: 4px 12px; background: #4299e1; color: #fff; border-radius: 4px; margin-bottom: 12px; font-size: 14px; font-weight: 500; }
+        .question-content { font-size: 16px; color: #2d3748; margin-bottom: 15px; font-weight: 500; }
+        .question-no { color: #4299e1; font-weight: 700; margin-right: 8px; }
+        .options { margin-bottom: 18px; padding-left: 5px; }
+        .option-item { display: flex; align-items: center; margin-bottom: 10px; font-size: 15px; color: #4a5568; cursor: pointer; }
+        .option-item input { margin-right: 12px; width: 18px; height: 18px; cursor: pointer; accent-color: #4299e1; }
+        .option-item label { cursor: pointer; }
+        .btn-group { display: flex; gap: 12px; margin-bottom: 8px; }
+        .btn { padding: 8px 20px; border: none; border-radius: 6px; font-size: 14px; cursor: pointer; transition: all 0.2s ease; font-weight: 500; }
+        .btn-submit { background: #38b2ac; color: #fff; }
+        .btn-submit:hover { background: #319795; transform: translateY(-1px); }
+        .btn-reset { background: #ed8936; color: #fff; }
+        .btn-reset:hover { background: #dd6b20; transform: translateY(-1px); }
+        .feedback { margin-top: 10px; padding: 12px 15px; border-radius: 6px; font-size: 14px; display: none; font-weight: 500; }
+        .correct { background: #e6fffa; color: #22c55e; border: 1px solid #a7f3d0; }
+        .incorrect { background: #fee2e2; color: #ef4444; border: 1px solid #fca5a5; }
+        .explanation { display: block; margin-top: 10px; padding-top: 10px; border-top: 1px dashed rgba(0,0,0,0.1); color: #64748b; font-size: 13px; font-weight: 400; }
+        .score-board { position: fixed; top: 20px; right: 20px; background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 2px 12px rgba(0,0,0,0.1); font-size: 16px; color: #2d3748; z-index: 999; min-width: 200px; }
+        .score-board p { margin-bottom: 8px; }
+        .score-board p:last-child { margin-bottom: 0; }
+        .score-board span { color: #38b2ac; font-weight: 700; font-size: 18px; }
+        /* 侧边栏样式 */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 20px;
+            width: 200px;
+            background: #fff;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.08);
+            height: calc(100vh - 40px);
+            overflow-y: auto;
+            z-index: 998;
+        }
+        .sidebar-title {
+            font-size: 18px;
+            color: #2d3748;
+            font-weight: 700;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #eee;
+        }
+        #paper-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .paper-item {
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 14px;
+            color: #4a5568;
+        }
+        .paper-item:hover {
+            background: #f7fafc;
+            color: #3182ce;
+            transform: translateX(5px);
+        }
+        .paper-item.active {
+            background: #e2ebf0;
+            color: #2b6cb0;
+            font-weight: 600;
+        }
+        
+        /* 调整主容器宽度，为侧边栏留出空间 */
+        .container {
+            margin-left: 220px;
+        }
+        
+        /* 移动端自适应 */
+        @media (max-width: 1200px) {
+            .sidebar {
+                width: 180px;
+            }
+            .container {
+                margin-left: 200px;
+            }
+        }
+        @media (max-width: 992px) {
+            .sidebar {
+                position: static;
+                width: 100%;
+                height: auto;
+                margin: 0 auto 20px;
+                max-width: 600px;
+            }
+            .container {
+                margin-left: 0;
+            }
+            .score-board { position: static; margin: 0 auto 20px; max-width: 300px; text-align: center; }
+            .container { padding: 20px; }
+        }
+        @media (max-width: 768px) {
+            .header { justify-content: center; text-align: center; }
+            .progress { flex-direction: column; gap: 8px; text-align: center; }
+            .question-content { font-size: 15px; }
+            .option-item { font-size: 14px; }
+            .btn { padding: 7px 16px; flex: 1; min-width: 100px; }
+        }
+        @media (max-width: 480px) {
+            body { padding: 10px; }
+            .container { padding: 15px; }
+            .title { font-size: 20px; }
+            .btn-group { flex-wrap: wrap; }
+        }
+    </style>
+</head>
+<body>
+    <!-- 计分板（大屏固定右侧，小屏顶部位居） -->
+    <div class="score-board">
+        <p>当前得分：<span id="score">0</span></p>
+        <p>总分：<span id="total-score">0</span></p>
+        <p>做对题数：<span id="correct-num">0</span></p>
+        <p>正确率：<span id="accuracy">0%</span></p>
+    </div>
+
+    <!-- 侧边栏目录 -->
+    <div class="sidebar">
+        <h3 class="sidebar-title">试卷目录</h3>
+        <div id="paper-list"></div>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1 class="title">互联网科技刷题程序</h1>
+            <div class="progress">
+                总题数：<span id="total-questions">0</span> 题 | 
+                已答题数：<span id="answered-num">0</span> 题
+            </div>
+        </div>
+        <!-- 所有题目渲染容器 -->
+        <div id="all-questions"></div>
+    </div>
+
+    <script>
+        // ************************ 完整题目数据 ************************
+        const questions = [
+    // ---------------------- 001套 单选（1-10题）----------------------
+    {
+        type: "单项选择题",
+        content: "以下哪一场景未体现互联网对现代生活方式的改变?( )",
+        options: [
+            "A.在家中通过电商平台网购全球商品",
+            "B.可以随时随地与朋友进行视频通话",
+            "C.遇到难题时用百度搜索答案",
+            "D.在陌生的城市旅游使用纸质地图查找路线"
+        ],
+        answer: "D",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "哪个不是“互联网+”的体现: ( )。",
+        options: [
+            "A.物联网",
+            "B.大数据",
+            "C.城市化",
+            "D.云计算"
+        ],
+        answer: "C",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "下列属于互联网在公共服务领域创新应用的是（）",
+        options: [
+            "A.网上预约接种疫苗",
+            "B.线下排队购买电影票",
+            "C.手写书信联系远方亲友",
+            "D.到图书馆借阅图书"
+        ],
+        answer: "A",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "下图为智能灌溉系统，请问它属于( )应用场景。<br><img src=\"./img/图片1.png\" alt=\"智能灌溉系统\" style=\"max-width: 300px; height: auto;\">",
+        options: [
+            "A.互联网 + 农业",
+            "B.互联网 + 工业",
+            "C.互联网 + 电商",
+            "D.互联网 + 技术"
+        ],
+        answer: "A",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "下列传输技术中，适合在室内短距离使用.能连接较多设备，且成本较低的物联网场景是（）。",
+        options: [
+            "A.5G通信技术",
+            "B.蓝牙",
+            "C.卫星通信",
+            "D.光纤"
+        ],
+        answer: "B",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "智能农业系统在干旱环境下自动灌溉的触发条件是( )。",
+        options: [
+            "A.固定时间浇水",
+            "B.土壤湿度低于阈值",
+            "C.人工远程控制",
+            "D.随机喷洒"
+        ],
+        answer: "B",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "以下哪个设备属于智能家居系统的一部分？( )",
+        options: [
+            "A.智能空调",
+            "B.智能门锁",
+            "C.智能洗衣机",
+            "D.以上都是"
+        ],
+        answer: "D",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "小明的家长收到一条AI生成的虚假消息，称小明出了车祸需要转账支付相关费用，正确的应对是（）",
+        options: [
+            "A.立即转账",
+            "B.辱骂发送者",
+            "C.转发消息到家族群，让亲戚帮忙凑钱转账",
+            "D.先联系小明本人或其身边同学.老师核实情况"
+        ],
+        answer: "D",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "Siri语音助手是一种( )系统。",
+        options: [
+            "A.动作识别",
+            "B.信息处理",
+            "C.图像识别",
+            "D.语音识别"
+        ],
+        answer: "D",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "在介绍学校的未来规划时，以下哪项是需要考虑的？( )",
+        options: [
+            "A.学校的教育理念",
+            "B.学校的基础设施",
+            "C.学校的体育活动",
+            "D.以上选项都是"
+        ],
+        answer: "D",
+        explanation: "",
+        score: 1
+    },
+    // ---------------------- 001套 判断（11-20题）----------------------
+    {
+        type: "判断题",
+        content: "互联网带来的新媒体.新社交.新资源对学习和生活产生了深远的影响。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "在互联网上，所有的数据都是公开透明的，不需要进行安全防护。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "小明借助A.PP的拍照识别功能查询花卉名称，其核心技术正是人工智能领域的图像识别应用。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "信息意识要求我们在获取信息时，学会辨别有效信息与无效信息.真实信息与虚假信息。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "物联网系统的安全性包括物理安全.网络传输安全及数据安全。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "物联网的普及对学习生活的影响是负面的。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "物联网可以通过标准化协议和网络覆盖，在大多数时间和地点实现人.机.物的互联互通。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "在互联智能设计过程中，学生通过在线课程学习新的传感器知识，并将其应用到自己的设计作品中，这体现了数字化学习与创新素养。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "人工智能不仅需要大量数据，还需要优秀的算法支持。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "智慧社会的组成部分包括智能家居.智能交通和智能医疗等。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },
+    // ---------------------- 002套 单选（21-30题）----------------------
+    {
+        type: "单项选择题",
+        content: "家庭智能门锁被黑客远程攻击的常见技术原因是( )",
+        options: [
+            "A.使用指纹识别",
+            "B.密码设置太简单",
+            "C.启用双重认证",
+            "D.定期系统更新"
+        ],
+        answer: "B",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "下列哪个选项不属于“互联网+”应用（）",
+        options: [
+            "A.使用智能导航规划出行路线",
+            "B.通过“国家中小学智慧教育平台”在线学习",
+            "C.访问浏览“广西数字博物馆”",
+            "D.去实体店购物"
+        ],
+        answer: "D",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "下列哪项属于“互联网+教育”的应用？（ ）",
+        options: [
+            "A.网络购物",
+            "B.在线课堂",
+            "C.智能灌溉",
+            "D.工业互联网"
+        ],
+        answer: "B",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "以下哪项不是“互联网+教育”领域的创新应用？( )",
+        options: [
+            "A.在线教育平台",
+            "B.智能教室",
+            "C.虚拟现实教学",
+            "D.纸质教材"
+        ],
+        answer: "D",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "洗衣机的智能烘干功能应归类于以下哪类智能家居子系统？( )",
+        options: [
+            "A.智能照明系统",
+            "B.智能家电系统",
+            "C.智能安防系统",
+            "D.智能环境控制系统"
+        ],
+        answer: "B",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "传感器的作用类似于人类的( )。",
+        options: [
+            "A.大脑",
+            "B.手脚",
+            "C.感觉器官",
+            "D.心脏"
+        ],
+        answer: "C",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "物联网自主可控生态体系在军事领域的主要作用是( )。",
+        options: [
+            "A.提高农业生产效率",
+            "B.自动识别敌方威胁，采取相应措施",
+            "C.推广智能交通系统",
+            "D.增加网络攻击入口"
+        ],
+        answer: "B",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "下列哪项是我们日常生活中常见的人工智能应用？（）",
+        options: [
+            "A.使用算盘计算",
+            "B.用手机语音助手查询天气",
+            "C.用望远镜观察星星",
+            "D.用字典查生字"
+        ],
+        answer: "B",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "玉林市第一人民医院的 “智能导诊”，能根据患者症状描述推荐科室。这是模拟医生的哪项工作（ ）",
+        options: [
+            "A.动手术",
+            "B.开药方",
+            "C.写病历",
+            "D.初步问诊和分诊"
+        ],
+        answer: "D",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "下列哪项不属于人工智能的主要应用领域？（）",
+        options: [
+            "A.自动驾驶汽车",
+            "B.智能家居",
+            "C.天气预报",
+            "D.传统手工艺制作"
+        ],
+        answer: "D",
+        explanation: "",
+        score: 1
+    },
+    // ---------------------- 002套 判断（31-40题）----------------------
+    {
+        type: "判断题",
+        content: "网络安全不仅涉及到个人信息的保护，还包括防范网络钓鱼病毒攻击等威胁。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "数据备份只需要进行本地备份就足够了。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "即便是自己的好朋友，也不让他(她)知道自己的社交账号密码。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "按网络传输介质划分，计算机网络可分为有线网络和无线网络。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "物联网系统通常分为感知层.网络层和应用层三层结构。（ ）",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "物联网不需要互联网的支撑。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "物联网通信协议就像交通规则，确保数据在网络中安全.有序地传输。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "若学生设计的智能设备存在网络安全风险却未采取改进措施，说明其缺乏信息社会责任意识。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "无人机互联表演不能体现信息科技带来的变革。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "智慧社会是指完全由人工智能统治的社会。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },
+    // ---------------------- 003套 单选（41-50题）----------------------
+    {
+        type: "单项选择题",
+        content: "互联网的起源可以追溯到哪个国家( )。",
+        options: [
+            "A.中国",
+            "B.美国",
+            "C.英国",
+            "D.法国"
+        ],
+        answer: "B",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "以下哪一项不是新媒体的特点？( )",
+        options: [
+            "A.互动性",
+            "B.实时性",
+            "C.单向传播",
+            "D.多样性"
+        ],
+        answer: "C",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "互联网对个人生活在信息获取方面的影响是( )。",
+        options: [
+            "A.信息获取渠道变窄",
+            "B.信息获取受限",
+            "C.可便利地获取多种知识",
+            "D.只能获取本地信息"
+        ],
+        answer: "C",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "小智的桂林之旅中，以下哪种行为不依赖互联网技术？( )",
+        options: [
+            "A.用12306购票",
+            "B.刷身份证进站",
+            "C.使用纸质地图查路线",
+            "D.网上分享自己的旅游视频"
+        ],
+        answer: "C",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "物联网中物与物.物与人的通信是( )。",
+        options: [
+            "A.只利用有线通信",
+            "B.只利用无线通信",
+            "C.既非有线亦非无线的特殊通信",
+            "D.综合利用有线和无线两种通信"
+        ],
+        answer: "D",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "若智能温室内光照强度不足，系统可能执行的操作是( )。",
+        options: [
+            "A.启动灌溉系统",
+            "B.打开补光灯",
+            "C.关闭通风口",
+            "D.发送高温警报"
+        ],
+        answer: "B",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "以下哪个不是物联网的应用领域？( )",
+        options: [
+            "A.智能交通",
+            "B.智能家居",
+            "C.传统电话通信",
+            "D.远程医疗"
+        ],
+        answer: "C",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "以下哪项不是人工智能在教育领域的应用。( )",
+        options: [
+            "A.智能辅导系统",
+            "B.在线课程推荐",
+            "C.纸质教科书",
+            "D.智能评估系统"
+        ],
+        answer: "C",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "人工智能系统通过大量数据学习识别沃柑的图片，这个过程叫做（）",
+        options: [
+            "A.软件安装",
+            "B.编程",
+            "C.数据输入",
+            "D.机器学习"
+        ],
+        answer: "D",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "人工智能在医疗领域的应用不包括( )。",
+        options: [
+            "A.辅助医生诊断疾病",
+            "B.手术机器人精准操作",
+            "C.手工制作中药药方",
+            "D.分析医学影像数据"
+        ],
+        answer: "C",
+        explanation: "",
+        score: 1
+    },
+    // ---------------------- 003套 判断（51-60题）----------------------
+    {
+        type: "判断题",
+        content: "互联网协议是保证网络正常运行的基础规则。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "使用“123456”作为密码是安全的，因为它简单易记。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "通过网络搜索工具.教育资源平台等应用，可获取海量学习资源，但需注意信息的真实性及版权规范。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "只要不被他人看到，我们在网络上的行为可以不受任何约束。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "智能手环同步运动数据到手机 A.PP，体现了物联网 “数据采集与同步” 的基本功能。（ ）",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "物联网数据可能包含用户的隐私信息，因此在传输和存储时必须确保数据的安全性。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "物联网的体系结构划分为三个主要层次，即感知层.网络层.应用层。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "人工智能所依赖的三大技术基础包括数据.算法和算力。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "信息社会责任包括合理使用数字身份并规范网络言行。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "小芳在了解到人工智能可用于医疗影像诊断后，能主动关注相关技术的发展动态及应用案例，这体现了良好的信息意识。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },
+    // ---------------------- 004套 单选（61-70题）----------------------
+    {
+        type: "单项选择题",
+        content: "为避免个人信息泄露，快递包裹上的电子面单应如何处理( )。",
+        options: [
+            "A.直接丢弃在路边",
+            "B.拍照发朋友圈晒单",
+            "C.送给邻居当草稿纸",
+            "D.撕毁或涂抹个人信息部分"
+        ],
+        answer: "D",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "云存储服务的主要作用是什么？（ ）",
+        options: [
+            "A.提供计算能力",
+            "B.提供存储空间",
+            "C.提供网络连接",
+            "D.提供加密服务"
+        ],
+        answer: "B",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "互联网对社会发展的创新价值体现在以下哪一项？( )",
+        options: [
+            "A.信息闭塞",
+            "B.资源共享",
+            "C.沟通障碍",
+            "D.技术停滞"
+        ],
+        answer: "B",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "互联网对社会发展的创新价值不包括以下哪一项？( )",
+        options: [
+            "A.促进信息传播与交流",
+            "B.限制传统行业的发展",
+            "C.创造新的商业模式",
+            "D.提升教育资源的共享性"
+        ],
+        answer: "B",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "智能垃圾桶自动分类依赖( )。",
+        options: [
+            "A.人工分拣",
+            "B.随机分配",
+            "C.传感器和图像识别",
+            "D.风力推动"
+        ],
+        answer: "C",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "若智能家居中枢被入侵，最可能引发的风险是( )。",
+        options: [
+            "A.灯光颜色变化",
+            "B.电视音量增大",
+            "C.空调自动制冷",
+            "D.家庭隐私泄露或设备失控"
+        ],
+        answer: "D",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "为什么在智能物联网系统中需要考虑使用加密技术？( )",
+        options: [
+            "A.为了减少系统的响应时间",
+            "B.为了提高系统的用户满意度",
+            "C.为了保证数据的安全性和隐私性",
+            "D.为了降低成本"
+        ],
+        answer: "C",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "保障智慧社会的安全发展，以下哪项技术不是必要的？( )",
+        options: [
+            "A.自主可控技术",
+            "B.数据加密技术",
+            "C.能源节约技术",
+            "D.网络安全技术"
+        ],
+        answer: "C",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "小琳通过视频通话接到“好友”的紧急借钱请求，画面和声音都很逼真。她最应警惕这种情况可能涉及人工智能伪造，并采取哪种做法( )",
+        options: [
+            "A.立即按视频中的要求转账。",
+            "B.挂断，用自己手机中原存的电话或微信联系好友核实。",
+            "C.直接质问并斥责对方是骗子。",
+            "D.先转一小笔钱以试探真假。"
+        ],
+        answer: "B",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "计算机传统方法与人工智能方法处理同类问题的效果比较，以下哪项不正确？",
+        options: [
+            "A.人工智能方法更灵活",
+            "B.传统方法更便捷",
+            "C.人工智能方法更快速",
+            "D.人工智能更节省资源"
+        ],
+        answer: "B",
+        explanation: "",
+        score: 1
+    },
+    // ---------------------- 004套 判断（71-80题）----------------------
+    {
+        type: "判断题",
+        content: "在网络中计算机之间相互传输数据不需遵循协议。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "不轻易打开收到的链接，不随意下载.安装他人分享的软件。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "现在很多智能家电能通过手机 A.PP 远程控制，这得益于互联网，没有互联网就无法实现远程控制。（ ）",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "互联网服务包括文件传输.电子邮件.万维网等多种服务。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "物联网连接的仅是物与物。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "物联网技术通过网络通讯和大数据的应用，能够有效提升城市的治理服务水平，并支持新型智慧城市的建设。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "在物联网应用时，可以通过手机A.PP进行远程控制。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "在线数字气象站的数据只能在本地使用，不能共享给其他地区。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "人工智能技术能帮助人们更高效地融入学习.工作和生活。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "智慧医疗中，A.I辅助诊断系统可完全替代医生独立出具诊断报告。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },
+    // ---------------------- 005套 单选（81-90题）----------------------
+    {
+        type: "单项选择题",
+        content: "在手机上WiFi标志是( )",
+        options: [
+            "A.<img src=\"./img/图片2.png\" alt=\"WiFi标志\" style=\"max-width: 300px; height: auto;\"> B.<img src=\"./img/图片3.png\" alt=\"书本图标\" style=\"max-width: 300px; height: auto;\"> C.<img src=\"./img/图片4.png\" alt=\"小图标\" style=\"max-width: 300px; height: auto;\"> D.<img src=\"./img/图片5.png\" alt=\"图标\" style=\"max-width: 300px; height: auto;\">"
+        ],
+        answer: "A",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "IPv4 地址通常写成类似“192.168.1.1”的形式，它的二进制数形式的位数为（）",
+        options: [
+            "A.16 位 B.32 位 C.64 位 D.128 位"
+        ],
+        answer: "B",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "以下关于互联网搜索引擎的说法，正确的是( )。",
+        options: [
+            "A.搜索引擎只能搜索网页文字内容",
+            "B.搜索引擎只能搜索图片资源",
+            "C.搜索引擎是通过关键词来检索信息",
+            "D.搜索引擎只能搜索视频资源"
+        ],
+        answer: "C",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "下列哪项不属于网络暴力行为？",
+        options: [
+            "A.在网络上辱骂他人",
+            "B.人肉搜索他人隐私",
+            "C.发布虚假谣言",
+            "D.在论坛发表学习心得"
+        ],
+        answer: "D",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "在物联网系统中，数据采集的主要目的是( )。",
+        options: [
+            "A.娱乐",
+            "B.防止失窃",
+            "C.分析和决策",
+            "D.艺术创作"
+        ],
+        answer: "C",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "物联网采集数据的方式是( )。",
+        options: [
+            "A.由人手动采集",
+            "B.由传感器自动感知和采集",
+            "C.不需要采集",
+            "D.由互联网采集"
+        ],
+        answer: "B",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "以下哪种方式常用于智能手环与手机之间连接？( )",
+        options: [
+            "A.卫星通信（能跨城市传信号）",
+            "B.光纤（家庭宽带用）",
+            "C.4G（手机上网用）",
+            "D.蓝牙（10米内连接）"
+        ],
+        answer: "D",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "人工智能的英文缩写是？( )",
+        options: [
+            "A.A.I",
+            "B.IA.",
+            "C.TI",
+            "D.IT"
+        ],
+        answer: "A",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "玉林百香果基地用智能系统通过无人机照片识别成熟果实与病虫害叶片。这应用了人工智能的哪项技术( )",
+        options: [
+            "A.语音识别",
+            "B.机器翻译",
+            "C.图像识别",
+            "D.自动驾驶"
+        ],
+        answer: "C",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "人脸识别技术主要依赖以下哪种技术( )",
+        options: [
+            "A.区块链技术",
+            "B.图像处理和模式识别",
+            "C.3D.打印机",
+            "D.机械传动"
+        ],
+        answer: "B",
+        explanation: "",
+        score: 1
+    },
+    // ---------------------- 005套 判断（91-100题）----------------------
+    {
+        type: "判断题",
+        content: "同一局域网内，两台设备允许共用同一个 IP 地址。（ ）",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "互联网应用包括基础应用.商务交易.公共服务等。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "使用网盘进行数据备份能有效降低数据丢失风险。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "我们可以通过互联网上的在线教育平台，随时随地学习不同老师的课程。（）",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "无线通信模块在物联网中起到数据传输的作用，可以是Wi-Fi.蓝牙等多种形式。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "智能农业中，土壤湿度传感器传数据至灌溉系统.自动调灌溉量，是物联网的典型农业应用。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "物联网实验中不需要发送和接收数据。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "在智慧社会中，个人隐私保护不再重要。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "人工智能的发展对人类社会只有积极影响，没有负面影响。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "深度学习是人工智能的一种重要技术，广泛应用于图像识别.语音识别等领域。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },
+    // ---------------------- 006套 单选（101-110题）----------------------
+    {
+        type: "单项选择题",
+        content: "小明在浏览网页时，发现有人在散布“某地出现新型未知病毒”的恐慌信息，但该信息没有官方来源。小明的正确做法是( )",
+        options: [
+            "A.赶紧转发到班级群，提醒同学注意安全",
+            "B.这是“独家新闻”，马上截图发朋友圈",
+            "C.私下联系发布者，询问是否可以付费获取更多信息",
+            "D.不信谣.不传谣，向老师或家长反映情况"
+        ],
+        answer: "D",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "互联网应用对社会发展的积极影响不包括( )。",
+        options: [
+            "A.信息传播加快",
+            "B.推动公益传播",
+            "C.阻碍社会创新",
+            "D.商业模式变革"
+        ],
+        answer: "C",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "( )年中国实现全功能接入国际互联网。",
+        options: [
+            "A.1988",
+            "B.1990",
+            "C.1994",
+            "D.1987"
+        ],
+        answer: "C",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "下列选项中，属于云存储应用的是( )",
+        options: [
+            "A.美图秀秀",
+            "B.百度网盘",
+            "C.WPS文字",
+            "D.内存卡"
+        ],
+        answer: "B",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "在智能物联网系统中，哪种设备用于监测环境湿度？( )",
+        options: [
+            "A.智能插座",
+            "B.智能摄像头",
+            "C.湿度传感器",
+            "D.智能恒温器"
+        ],
+        answer: "C",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "物联网应用越来越普遍，下列哪项不属于物联网在智慧城市领域的应用？( )",
+        options: [
+            "A.智能交通",
+            "B.环境监测",
+            "C.智慧停车",
+            "D.传统农业"
+        ],
+        answer: "D",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "下列哪种方法可以提高物联网设备的安全性？( )",
+        options: [
+            "A.使用默认密码",
+            "B.定期更新设备固件",
+            "C.连接公共Wi-Fi",
+            "D.禁用防火墙"
+        ],
+        answer: "B",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "以下哪项不是智慧医疗的主要优势？( )",
+        options: [
+            "A.提高诊断准确率",
+            "B.降低医疗成本",
+            "C.增加医疗事故率",
+            "D.提升患者就医体验"
+        ],
+        answer: "C",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "利用计算机模拟人类的某些思维活动，如计算机博弈.家用扫地机器人等，这些应用属于( )。",
+        options: [
+            "A.人工智能",
+            "B.虚拟现实",
+            "C.网上购物",
+            "D.多媒体应用"
+        ],
+        answer: "A",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "中央控制系统是智能家居的( )，负责对其他的功能子系统进行智能控制。",
+        options: [
+            "A.“工人”",
+            "B.“大脑”",
+            "C.“医生”",
+            "D.“保安”"
+        ],
+        answer: "B",
+        explanation: "",
+        score: 1
+    },
+    // ---------------------- 006套 判断（111-120题）----------------------
+    {
+        type: "判断题",
+        content: "大多数家庭通过广域网技术（如光纤宽带）接入互联网，享受其便捷性。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "计算机网络是一个在协议控制下的多机互联系统。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "定期将手机照片备份到云盘是防止数据丢失的有效方法之一。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "在线学习平台只能用于观看教学视频，不能进行互动交流。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "在物联网实验中，不遵守操作规程可能导致设备损坏。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "共享单车是通过智能锁和GPS定位实现扫码开锁.自动计费的。（ ）",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "物联网与大数据无关。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "使用A.I技术时无需考虑数据隐私，因为算法会自动加密所有信息。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "互联智能设计的产品一旦投入使用就无需再改进。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "人脸识别技术可以通过眨眼.张嘴等动作进行活体检测，提高系统安全性。（ ）",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },
+    // ---------------------- 007套 单选（121-130题）----------------------
+    {
+        type: "单项选择题",
+        content: "互联网应用对现代社会的影响主要体现在哪些方面( )",
+        options: [
+            "A.提高信息获取效率",
+            "B.促进知识传播",
+            "C.改变人们的生活方式",
+            "D.以上都是"
+        ],
+        answer: "D",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "小明在家上网时，计算机获取到的IP地址最可能是？( )",
+        options: [
+            "A.192.168.1.103",
+            "B.127.0.0",
+            "C.192,168,1,56",
+            "D.262.168.10.5.36"
+        ],
+        answer: "A",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "以下哪种行为能有效提升互联网应用的安全性？（）",
+        options: [
+            "A.在公共Wi-Fi环境下进行敏感操作",
+            "B.使用默认的用户名和密码",
+            "C.及时安装系统和软件的漏洞补丁",
+            "D.不安装任何安全防护软件"
+        ],
+        answer: "C",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "下列哪项最能体现互联网对医疗行业的创新潜力？( )",
+        options: [
+            "A.纸质病历存档",
+            "B.人工排队挂号",
+            "C.5G远程手术",
+            "D.手工药品分装"
+        ],
+        answer: "C",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "以下哪项属于物联网安全的内容？( )",
+        options: [
+            "A.物理安全",
+            "B.网络传输安全",
+            "C.数据安全",
+            "D.以上都属于"
+        ],
+        answer: "D",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "智能家居系统可以根据光线强度自动调节室内灯光亮度。在这个过程中，起到“感知”光线强度作用的是( )。",
+        options: [
+            "A.灯泡",
+            "B.光线传感器",
+            "C.智能开关",
+            "D.控制芯片"
+        ],
+        answer: "B",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "刷卡开锁功能可以分为三个模块，它们的正确顺序是（）。",
+        options: [
+            "A.输出模块→计算模块→输入模块",
+            "B.输入模块→计算模块→输出模块",
+            "C.计算模块→输入模块→输出模块",
+            "D.输入模块→输出模块→计算模块"
+        ],
+        answer: "B",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "人工智能影响下，未来的校园将发生以下变化( )。",
+        options: [
+            "A.未来学校将大力推进智慧校园建设，利用A.I技术优化校园管理.教学和科研创新",
+            "B.通过A.I技术实现线上线下混合式教学.项目式学习.翻转课堂等新型教学模式，以满足不同学生的学习需求",
+            "C.学生可以利用A.I技术进行自主学习.自我评估和反思，培养终身学习的能力",
+            "D.以上选项都正确"
+        ],
+        answer: "D",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "智能交通系统中，以下哪种技术用于实现交通管理和控制？( )",
+        options: [
+            "A.人工智能技术",
+            "B.数据挖掘技术",
+            "C.高性能计算技术",
+            "D.以上选项都正确"
+        ],
+        answer: "D",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "下列哪项属于人工智能中的“机器学习”应用？（）",
+        options: [
+            "A.根据固定公式计算圆的面积",
+            "B.根据数据预测明天天气",
+            "C.用计算器做数学题",
+            "D.按照说明书组装模型"
+        ],
+        answer: "B",
+        explanation: "",
+        score: 1
+    },
+    // ---------------------- 007套 判断（131-140题）----------------------
+    {
+        type: "判断题",
+        content: "常见的身份认证技术包括静态密码认证.动态口令认证.生物特征识别等。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "所有的网络交易都是绝对安全的，不需要进行加密。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "网络爬虫可以帮助搜索引擎快速获取网页信息。（ ）",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "在社交媒体公开个人身份证照片是安全的。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "手机远程控制家电是物联网的应用场景之一。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "物联网在医疗.农业.家居等多个领域都有应用，不局限于工业领域。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "固件升级可以修复设备安全漏洞。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "通过人工智能应用，我们可以完全取代传统的人工服务。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "将多个气象站的信息汇总不能提高数据准确性。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "AI技术能够解决所有社会问题。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },
+    // ---------------------- 008套 单选（141-150题）----------------------
+    {
+        type: "单项选择题",
+        content: "以下哪种模式不属于“互联网+交通”的创新应用？( )",
+        options: [
+            "A.共享单车",
+            "B.在线打车",
+            "C.车联网",
+            "D.传统公交车投币"
+        ],
+        answer: "D",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "《中华人民共和国网络安全法》规定，网络运营者收集.使用个人信息应当遵循的原则是（）",
+        options: [
+            "A.随意收集",
+            "B.合法.正当.必要",
+            "C.只收集不使用",
+            "D.未经告知收集"
+        ],
+        answer: "B",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "搜索引擎的主要功能是( )。",
+        options: [
+            "A.浏览网页",
+            "B.下载文件",
+            "C.快速准确获取信息",
+            "D.编辑文档"
+        ],
+        answer: "C",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "我们学习制作网页常用的语言是“超文本标记语言”，它的英文简称是( )",
+        options: [
+            "A.HTML",
+            "B.CSS",
+            "C.JavaScript",
+            "D.Python"
+        ],
+        answer: "A",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "物联网强调( )。",
+        options: [
+            "A.信息的传输和共享",
+            "B.设备之间的互联互通",
+            "C.人的参与和互动",
+            "D.内容的丰富性"
+        ],
+        answer: "B",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "以下哪项不是搭建物联网系统原型时常用的实验设备？( )",
+        options: [
+            "A.传感器",
+            "B.微控制器",
+            "C.打印机",
+            "D.无线通信模块"
+        ],
+        answer: "C",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "通过手机远程实时控制家里的空调.冰箱.扫地机.大门等设备,这属于人工智能应用领域中的( )。",
+        options: [
+            "A.智能家居",
+            "B.智能农业",
+            "C.智能教育",
+            "D.智能物流"
+        ],
+        answer: "A",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "在线数字气象站的主要功能不包括以下哪一项？( )",
+        options: [
+            "A.实时监测气象数据",
+            "B.预测天气变化",
+            "C.收集校园垃圾",
+            "D.探寻数据变化规律"
+        ],
+        answer: "C",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "网络购物平台利用人工智能进行商品推荐，它收集的最重要的数据类型是( )。",
+        options: [
+            "A.商品的生产工艺流程数据",
+            "B.用户的历史购买数据.浏览数据",
+            "C.物流公司的运输车辆数据",
+            "D.商品供应商的财务数据"
+        ],
+        answer: "B",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "无人机在智能运输中的作用不包括以下哪一项？( )",
+        options: [
+            "A.提高运输效率",
+            "B.减少运输成本",
+            "C.增加运输风险",
+            "D.提升运输安全性"
+        ],
+        answer: "C",
+        explanation: "",
+        score: 1
+    },
+    // ---------------------- 008套 判断（151-160题）----------------------
+    {
+        type: "判断题",
+        content: "微信是一种便捷的信息发布和交流方式，好友之间发布任何信息都不构成犯罪。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "我们可以随意使用网络上找到的所有图片和文章，只要觉得有用就行。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "微信.支付宝等移动支付的发展使得传统银行没有存在的必要了。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "互联网对个人生活.各行业发展.文化传承等都产生了深远影响。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "物联网就是互联网。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "使用物联网设备时，不需要考虑网络安全问题。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "通过互联网实现远程控制家里的电源开关，是物联网技术的一个典型应用。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "人工智能可以完全替代人类的情感交流。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "在智慧社会建设中，人工智能的发展不需要考虑伦理道德约束。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "人工智能预测出行的优势之一是提供个性化出行建议。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },
+    // ---------------------- 009套 单选（161-170题）----------------------
+    {
+        type: "单项选择题",
+        content: "为了在互联网应用中保护个人信息安全，我们不应该( )。",
+        options: [
+            "A.设置包含字母.数字和符号的复杂密码",
+            "B.随意在陌生网站填写真实身份证号注册游戏账号",
+            "C.使用加密软件对重要数据加密",
+            "D.定期更换密码"
+        ],
+        answer: "B",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "小智用某购物平台购买名著《朝花夕拾》，这体现了( )应用。",
+        options: [
+            "A.互联网+医疗",
+            "B.互联网+购物",
+            "C.互联网+工业",
+            "D.互联网+农业"
+        ],
+        answer: "B",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "下列哪个选项不属于网络协议？( )",
+        options: [
+            "A.HTTP(超文本传输协议)",
+            "B.TCP/IP(传输控制协议)",
+            "C.HTML(超文本标记语言)",
+            "D.FTP(文件传输协议)"
+        ],
+        answer: "C",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "以下哪项最能体现\"互联网+购物\"模式？( )",
+        options: [
+            "A.传统商店的销售模式",
+            "B.电子商务平台的出现，使得消费者可以随时随地购买商品",
+            "C.仅依靠实体店铺进行销售",
+            "D.通过电话进行订单处理"
+        ],
+        answer: "B",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "在智能物联网系统中，数据采集层的主要作用是什么？( )",
+        options: [
+            "A.数据存储",
+            "B.数据分析",
+            "C.数据收集",
+            "D.数据展示"
+        ],
+        answer: "C",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "物联网的核心理念是( )。",
+        options: [
+            "A.万物互联",
+            "B.窃取数据",
+            "C.单机运算",
+            "D.离线存储"
+        ],
+        answer: "A",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "物联网的发展对我国经济的影响主要体现在哪个方面？( )",
+        options: [
+            "A.提高生产效率",
+            "B.促进就业",
+            "C.改善民生",
+            "D.以上都是"
+        ],
+        answer: "D",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "以下哪项不属于智慧农业的实际应用场景？( )",
+        options: [
+            "A.利用无人机进行病虫害监测",
+            "B.通过物联网技术实现精准灌溉",
+            "C.人工进行田间管理",
+            "D.利用大数据分析预测作物产量"
+        ],
+        answer: "C",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "自动驾驶汽车通过哪种技术获取信息( )",
+        options: [
+            "A.激光雷达和摄像头",
+            "B.蒸汽机驱动",
+            "C.人工手动操作",
+            "D.磁悬浮技术"
+        ],
+        answer: "A",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "下列属于人工智能应用的是( )",
+        options: [
+            "A.查阅报纸的资源",
+            "B.智能音箱语音控制",
+            "C.手工填写数字",
+            "D.在纸质上查找地图"
+        ],
+        answer: "B",
+        explanation: "",
+        score: 1
+    },
+    // ---------------------- 009套 判断（171-180题）----------------------
+    {
+        type: "判断题",
+        content: "依托互联网，我们可以将文字.图片.音频等不同类型的数据进行发布。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "维护网络安全，关乎国家安全,要依靠技术，不依靠我们每一个人。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "互联网可以让我们随时随地获取到各种信息，但同时也存在许多虚假和不准确的信息。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "我们登录“国家中小学智慧教育平台”查找需要的学习资源，这体现了“互联网+教育”的应用。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "扫描二维码前，要确认二维码来源是否可靠。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "物联网中的数据只能通过传感器采集，不能从互联网获取。（）",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "物联网安全问题只涉及到设备的物理安全。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "深度学习是人工智能领域的一种机器学习技术。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "生活中有些动物.植物不知道名称，只能到图书馆查阅，不能通过手机等移动终端拍照识别。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "使用智能家居设备可以提高人们的生活便利性，但也可能带来隐私安全问题。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },
+    // ---------------------- 010套 单选（181-190题）----------------------
+    {
+        type: "单项选择题",
+        content: "计算机病毒的主要危害是：( )",
+        options: [
+            "A.加速计算机运行",
+            "B.破坏计算机数据",
+            "C.提高网络安全",
+            "D.增强计算机性能"
+        ],
+        answer: "B",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "以下哪种媒体形式不属于基于互联网和数字技术的媒体？( )",
+        options: [
+            "A.微博",
+            "B.抖音",
+            "C.传统电视节目",
+            "D.网络直播"
+        ],
+        answer: "C",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "小安的表哥一家外出旅行，在旅行过程中把自己的行程.安排等信息发到朋友圈，会增加( )的风险。",
+        options: [
+            "A.信息泄露",
+            "B.黑客攻击",
+            "C.网络诈骗",
+            "D.木马感染"
+        ],
+        answer: "A",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "在咖啡厅使用公共WiFi时，为避免个人信息泄露，应特别注意避免( )",
+        options: [
+            "A.浏览新闻网站",
+            "B.登录银行账户转账",
+            "C.查看天气预报",
+            "D.用耳机听音乐"
+        ],
+        answer: "B",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "以下哪些不是物联网发展的优势？( )",
+        options: [
+            "A.提高资源利用效率",
+            "B.增加信息安全风险",
+            "C.拓展业务创新空间",
+            "D.提升用户体验"
+        ],
+        answer: "B",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "物联网的主要目的是什么？( )",
+        options: [
+            "A.提高数据传输速度",
+            "B.降低设备成本",
+            "C.实现物体之间的智能互联",
+            "D.提高网络安全性"
+        ],
+        answer: "C",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "以下哪种传感器可以用于检测环境中的声音？( )",
+        options: [
+            "A.温度传感器",
+            "B.光敏传感器",
+            "C.声音传感器",
+            "D.加速度传感器"
+        ],
+        answer: "C",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "智慧社会与传统社会的本质区别在于( )",
+        options: [
+            "A.人口规模更大",
+            "B.全面依赖人工决策",
+            "C.集成A.I驱动的智能生态系统",
+            "D.完全取消纸质文件"
+        ],
+        answer: "C",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "关于人工智能，下列说法正确的是( )。",
+        options: [
+            "A.人工智能将完全取代人类",
+            "B.人工智能只有利，没有弊",
+            "C.人类要增强自我判断意识和责任感，做到与人工智能良好共处",
+            "D.人工智能是让机器拥有自我意识的科学"
+        ],
+        answer: "C",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "以下哪项不是人工智能在医疗领域的应用？( )",
+        options: [
+            "A.疾病诊断辅助",
+            "B.药物研发",
+            "C.手动手术",
+            "D.患者数据分析"
+        ],
+        answer: "C",
+        explanation: "",
+        score: 1
+    },
+    // ---------------------- 010套 判断（191-200题）----------------------
+    {
+        type: "判断题",
+        content: "使用互联网服务时，我们应当注意保护自己的个人信息，不随意泄露身份证号.银行卡号等内容。（ ）",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "网络安全深刻影响着国家政治.经济.文化.社会.军事等各领域的安全。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "搜索引擎获取信息只能通过网络爬虫自动获取。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "在网络交流中，我们应该尊重他人，不传播谣言和不实信息。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "传感器是一种能感知物理世界中的各种信息，并把这些信息转化成电信号或其他可处理信号的装置。（ ）",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "所有物联网设备必须24小时联网才能正常工作。（ ）",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "所有传感器都需要连接互联网。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "学生使用A.I解题工具可能导致独立思考能力弱化，但合理使用可避免这一风险。",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "人工智能预测出行可以完全替代人类出行决策。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "乘坐公交车时，通过扫描二维码进行支付是移动支付的一种形式。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },
+    // ---------------------- 011套 单选（201-210题）----------------------
+    {
+        type: "单项选择题",
+        content: "小丽在微信朋友圈看到这样一则信息：“商家回赠用户1000份礼品，先到先得，赶紧扫码领。”小丽应该( )",
+        options: [
+            "A.马上扫码，领取奖品",
+            "B.转发该信息给亲朋好友",
+            "C.拒绝扫码，预防个人信息泄漏和财产损失",
+            "D.邀请同学们一起扫码领取奖品"
+        ],
+        answer: "C",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "小亮在制订研学旅行计划时，用腾讯文档和同学一起修改行程表，这主要用到了互联网的（）应用功能。",
+        options: [
+            "A.单独编辑文件",
+            "B.多人在线协作",
+            "C.仅能传输图片",
+            "D.离线存储数据"
+        ],
+        answer: "B",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "壮壮同学通过网络网盘分享.下载学习资料，体现了互联网应用的（ ）特征",
+        options: [
+            "A.资源共享性",
+            "B.封闭局限性",
+            "C.设备专用性",
+            "D.速度固定性"
+        ],
+        answer: "A",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "云存储服务的数据安全性主要通过以下哪种方式实现？( )",
+        options: [
+            "A.加密",
+            "B.身份验证",
+            "C.访问控制",
+            "D.以上都是"
+        ],
+        answer: "D",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "物联网与互联网未来的发展趋势是( )。",
+        options: [
+            "A.相互独立，各自发展",
+            "B.物联网取代互联网",
+            "C.深度整合",
+            "D.互联网逐渐消失"
+        ],
+        answer: "C",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "北斗卫星导航系统是中国自行研制的全球卫星导航系统，为物联网提供了( )技术。",
+        options: [
+            "A.声音传感",
+            "B.激光传感",
+            "C.红外感应",
+            "D.全球定位"
+        ],
+        answer: "D",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "下列哪项不属于物联网的三大核心组成部分？（ ）",
+        options: [
+            "A.感知层",
+            "B.网络层",
+            "C.应用层",
+            "D.电源层"
+        ],
+        answer: "D",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "在信息科技课上，小红用AI工具通过文字描述生成了一幅风景插画，这主要体现了人工智能的（）能力。",
+        options: [
+            "A.生成式内容创作",
+            "B.数据统计",
+            "C.语音识别",
+            "D.数据分析"
+        ],
+        answer: "A",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "在机器人比赛中，机器人能够沿着黑线行走，是靠( )检测轨迹的。<br><img src=\"./img/图片6.png\" alt=\"日图标\" style=\"max-width: 300px; height: auto;\">",
+        options: [
+            "A.基座",
+            "B.马达",
+            "C.传感器",
+            "D.电线"
+        ],
+        answer: "B",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "常用的网络安全防护措施包括设置系统登录密码.安装系统安全补丁.使用安全防护软件等。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },
+    // ---------------------- 011套 判断（211-220题）----------------------
+    {
+        type: "判断题",
+        content: "在计算机网络中，IP地址用于唯一标识网络中的设备。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "在线教育和远程医疗是互联网对社会发展创新价值的典型体现。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "蓝牙是一种近距离无线通信技术，可以用来连接手机和耳机。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "智能物联系统的搭建只需要硬件设备，不需要编写程序。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "传感器是物联网设备感受外界环境的重要硬件。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "声音传感器可以检测光线强度。（ ）",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "在线学习平台的AI个性化辅导功能，能根据学习情况推荐针对性练习题。（ ）",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "向世界介绍学校时，可以综合运用不同媒介和社交媒体的表现方式。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "人工智能是一种能够模拟人类智能行为的计算机程序。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "互联网的普及对教育领域产生了怎样的影响？( )",
+        options: [
+            "A.只有少数人能接受教育",
+            "B.学习方式变得单一，学生无法自主学习",
+            "C.在线学习平台的出现使得更多人能够获得优质教育资源",
+            "D.教师的作用被完全取代"
+        ],
+        answer: "C",
+        explanation: "",
+        score: 1
+    },
+    // ---------------------- 012套 单选（221-230题）----------------------
+    {
+        type: "单项选择题",
+        content: "无人驾驶汽车能通过网络实时获取路况信息.规划最优路线，这属于互联网在（ ）领域的创新应用。",
+        options: [
+            "A.传统农业",
+            "B.智能交通",
+            "C.手工制作",
+            "D.离线阅读"
+        ],
+        answer: "B",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "在互联网应用中，以下哪项不是数据构成的一部分？( )",
+        options: [
+            "A.视频资源",
+            "B.图像资源",
+            "C.音频资源",
+            "D.硬件设备"
+        ],
+        answer: "D",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "加密软件的主要作用是什么？( )",
+        options: [
+            "A.提高文件传输速度",
+            "B.隐藏文件的存在",
+            "C.保护文件的机密性和完整性",
+            "D.自动整理文件夹"
+        ],
+        answer: "C",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "用手机APP远程查看家中智能摄像头实时画面并语音对话，利用了物联网的（ ）核心能力。",
+        options: [
+            "A.设备孤立不联网",
+            "B.远程监控与交互",
+            "C.数据无法共享",
+            "D.只能在室内使用"
+        ],
+        answer: "B",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "以下属于物联网应用场景的是( )。",
+        options: [
+            "A.<img src=\"./img/图片7.png\" alt=\"图片7\" style=\"max-width: 300px; height: auto;\">",
+            "B.<img src=\"./img/图片8.png\" alt=\"图片8\" style=\"max-width: 300px; height: auto;\">",
+            "C.<img src=\"./img/图片9.png\" alt=\"图片9\" style=\"max-width: 300px; height: auto;\">",
+            "D.<img src=\"./img/图片10.png\" alt=\"图片10\" style=\"max-width: 300px; height: auto;\">"
+        ],
+        answer: "C",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "小明家安装了智能窗帘，每天早晨7点自动打开。实现该功能最可能用到的物联网技术是( )。",
+        options: [
+            "A.压力传感器",
+            "B.红外人体感应",
+            "C.定时控制模块",
+            "D.声音识别模块"
+        ],
+        answer: "C",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "开展“人工智能预测出行”活动，主要运用的学科知识不包括( )",
+        options: [
+            "A.数学统计知识",
+            "B.气象学知识",
+            "C.音乐知识",
+            "D.信息技术知识"
+        ],
+        answer: "C",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "学习软件根据练习题正确率，自动推荐适配题目并归纳薄弱点。这体现了人工智能的什么特点( )",
+        options: [
+            "A.可完全替代老师",
+            "B.能进行简单计算",
+            "C.有学习能力，可提供个性化服务",
+            "D.存储容量极大"
+        ],
+        answer: "C",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "手机 APP 能听懂玉林土白话并转成文字，翻译成普通话语音。这利用了人工智能的哪两项技术( )",
+        options: [
+            "A.人脸识别和虚拟现实",
+            "B.语音识别和语音合成",
+            "C.专家系统和智能代理",
+            "D.三维打印和机器人技术"
+        ],
+        answer: "B",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "计算机病毒是一种人为编制的.能干扰计算机正常运行，甚至破坏计算机数据的程序或指令。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },
+    // ---------------------- 012套 判断（231-240题）----------------------
+    {
+        type: "判断题",
+        content: "凡是接通电源的物品，均可实现物联网的自动接入。（ ）",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "把信息.资料上传到互联网上就可以保证万无一失。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "在使用互联网应用时，加密软件可以有效地保护重要数据和个人信息不被泄露。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "Artificial Intelligence，英文缩写为AI，是研究.开发用于模拟.延伸和扩展人的智能的理论.方法.技术及应用系统的一门新的技术科学。“AI”即是指人工智能。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "物联网普及可以提高资源利用率。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "物联网技术的重要基础和核心是互联网。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "人工智能可以协助医生分析医疗影像，辅助诊断。（ ）",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "在线数字气象站通过传感器实时监测校园气象数据。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "自动驾驶只是一种简单的模拟人类驾驶的技术，不属于人工智能。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "在因特网上每一台计算机主机都有自己唯一地址标识符，它是( )",
+        options: [
+            "A.用户名",
+            "B.IP地址",
+            "C.计算机名",
+            "D.文件名"
+        ],
+        answer: "B",
+        explanation: "",
+        score: 1
+    },
+    // ---------------------- 013套 单选（241-250题）----------------------
+    {
+        type: "单项选择题",
+        content: "互联网对学习和生活的影响不包括以下哪一项？( )",
+        options: [
+            "A.信息获取便利",
+            "B.学习资源共享",
+            "C.社交方式多样化",
+            "D.完全取代传统媒体"
+        ],
+        answer: "D",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "下列选项中，与IPv6诞生原因无关的是（ ）",
+        options: [
+            "A.提升网络性能和效率",
+            "B.解决IPv4地址不够用的问题",
+            "C.适应网络应用发展",
+            "D.为了增大版本号"
+        ],
+        answer: "D",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "小明暑假外出旅游，计划使用支持自动同步的存储工具备份照片。下列无法进行实时备份的是( )。",
+        options: [
+            "A.阿里云盘",
+            "B.百度网盘",
+            "C.光盘",
+            "D.腾讯云"
+        ],
+        answer: "C",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "物联网让我们的生活更加便捷，例如智能冰箱能够( )。",
+        options: [
+            "A.自动制作美食",
+            "B.记录用户的饮食习惯，提醒食物过期时间",
+            "C.永远保持冰箱内的食物不会过期",
+            "D.把冰箱里的食物变成虚拟影像供用户欣赏"
+        ],
+        answer: "B",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "小智注册摄像头账号时，应设置以下哪个密码最安全？( )",
+        options: [
+            "A.20250315",
+            "B.xiaozhi0315",
+            "C.Tq$9kL2em7",
+            "D.12345678"
+        ],
+        answer: "C",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "下列实例中，不属于近距离通信的典型应用是( )。",
+        options: [
+            "A.家用路由器",
+            "B.共享单车GPS定位",
+            "C.超市NFC收款",
+            "D.体温计红外传输"
+        ],
+        answer: "B",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "关于人工智能的发展，以下说法正确的是( )",
+        options: [
+            "A.只会给人类带来好处，没有任何挑战",
+            "B.会导致大量人员失业，没有积极意义",
+            "C.既带来机遇，也带来伦理和安全等挑战",
+            "D.发展已经非常成熟，不会再有新的突破"
+        ],
+        answer: "C",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "在学校通过摄像头进行安全监控的场景中，主要依赖的人工智能技术是( )",
+        options: [
+            "A.人工智能图像识别",
+            "B.人工智能语音识别",
+            "C.人工智能数据分析",
+            "D.人工智能自然语言处理"
+        ],
+        answer: "A",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "下列哪个选项是人工智能的典型应用之一。( )",
+        options: [
+            "A.智能语音识别",
+            "B.网上游戏",
+            "C.视频聊天",
+            "D.人工手动控制"
+        ],
+        answer: "A",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "北斗卫星导航系统（简称北斗系统）是我国自主研发.独立运行的卫星导航系统。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },
+    // ---------------------- 013套 判断（251-260题）----------------------
+    {
+        type: "判断题",
+        content: "随意连接公共Wi-Fi可能导致个人信息泄露。（ ）",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "互联网具有连通性.开放性.共享性。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "针对青少年学生在使用网络过程中所出现的一些问题，共青团中央.教育部等部门专门发布了《全国青少年网络文明公约》。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "物联网在学习中的应用只有智能教室和在线学习平台。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "智慧社会中的所有决策都应该由人工智能系统自动完成。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "万物互联的场景中只可以使用到智能家居。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "收到A.I生成的“中奖”链接，直接点击填写个人信息参与领取。（ ）",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "保障智慧社会的安全发展，自主可控技术和网络安全技术都是必要的。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "智慧社会建设中，只要大力发展技术，就能解决所有问题。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "下图中哪一个是路由器( )",
+        options: [
+            "A.<img src=\"./img/图片11.png\" alt=\"图片11\" style=\"max-width: 300px; height: auto;\">",
+            "B.<img src=\"./img/图片12.png\" alt=\"图片12\" style=\"max-width: 300px; height: auto;\">",
+            "C.<img src=\"./img/图片13.png\" alt=\"图片13\" style=\"max-width: 300px; height: auto;\">",
+            "D.<img src=\"./img/图片14.png\" alt=\"图片14\" style=\"max-width: 300px; height: auto;\">"
+        ],
+        answer: "D",
+        explanation: "",
+        score: 1
+    },
+    // ---------------------- 014套 单选（261-270题）----------------------
+    {
+        type: "单项选择题",
+        content: "小华通过手机微信和远方的朋友进行视频通话，这体现了互联网的( )应用。",
+        options: [
+            "A.在线教育",
+            "B.即时通讯",
+            "C.网络支付",
+            "D.搜索引擎"
+        ],
+        answer: "B",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "小玉在网上轻松购买到制作“智能花盆”的土壤湿度传感器，体现了互联网应用的什么特征？（）",
+        options: [
+            "A.必须面对面交易",
+            "B.只能在台式计算机上操作",
+            "C.打破时间和空间的限制，获取资源更便捷",
+            "D.价格都很贵"
+        ],
+        answer: "C",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "以下不属于互联网社交类软件的是( )。",
+        options: [
+            "A.<img src=\"./img/图片15.png\" alt=\"QQ图标\" style=\"max-width: 300px; height: auto;\"> QQ",
+            "B.<img src=\"./img/图片16.png\" alt=\"抖音图标\" style=\"max-width: 300px; height: auto;\"> 抖音",
+            "C.<img src=\"./img/图片17.png\" alt=\"Word图标\" style=\"max-width: 300px; height: auto;\"> Word",
+            "D.<img src=\"./img/图片18.png\" alt=\"微信图标\" style=\"max-width: 300px; height: auto;\"> 微信"
+        ],
+        answer: "C",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "玉林市某公园的智能路灯能在天黑时自动亮起，并感应到行人经过时调高亮度。该功能主要依赖的物联网组件是( )。",
+        options: [
+            "A.GPS定位模块 + 无线通信模块",
+            "B.光线传感器 + 人体红外传感器",
+            "C.温湿度传感器 + 声音传感器",
+            "D.电子标签 + 读写器"
+        ],
+        answer: "B",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "对于物联网的叙述中，错误的是( )。",
+        options: [
+            "A.物联网实现物与物.物与人的泛在连接",
+            "B.物联网是新一代信息技术的重要组成部分",
+            "C.物联网应用越来越广泛",
+            "D.物联网中产生的数据一定比互联网的数据少"
+        ],
+        answer: "D",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "以下哪个选项是物联网对学习和生活带来的好处？( )",
+        options: [
+            "A.提高学习效率",
+            "B.增加生活便利",
+            "C.减少能源消耗",
+            "D.以上都是"
+        ],
+        answer: "D",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "以下哪项技术不属于人工智能领域？( )",
+        options: [
+            "A.图像识别",
+            "B.语音识别",
+            "C.学生管理",
+            "D.自然语言处理"
+        ],
+        answer: "C",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "计算机视觉是让计算机从图像或视频中“看到”并理解内容的技术。下列应用中，属于计算机视觉技术的是( )",
+        options: [
+            "A.垃圾邮件过滤",
+            "B.人脸识别",
+            "C.文本翻译",
+            "D.语音控制"
+        ],
+        answer: "B",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "人工智能技术的发展对职业和岗位的影响主要是：( )",
+        options: [
+            "A.所有工作都将被机器人替代",
+            "B.新的职业和岗位将会出现，同时某些传统岗位可能减少",
+            "C.人们将不再需要工作",
+            "D.只有高技术人才才能找到工作"
+        ],
+        answer: "B",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "小红随意点击不明链接，这是信息安全意识淡薄的表现。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },
+    // ---------------------- 014套 判断（271-280题）----------------------
+    {
+        type: "判断题",
+        content: "互联网的普及使得全球范围内的信息传播速度大大减慢。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "制作网页时，使用的素材越多越好，不需要进行筛选。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "在互联网通信中，如果接收方不在线，则无法向其发送电子邮件。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "具备智能模块的冰箱和电视，能够接入物联网，用户可以通过网络对其进行远程查看与控制。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "小明通过手机 “扫一扫”共享单车的二维码获得它的临时使用权，体现的是物联网技术。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "共享单车.电子手环.智能家电.智能电表都是物联网技术的应用。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "为保障智慧社会的安全发展，自主可控技术是必要的。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "人工智能的开发运用要遵守法律法规，防范人工智能失控的风险。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "使用人脸识别技术时，我们不需要特别关注个人隐私保护问题。（ ）",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "互联网对社会的影响不包括( )。",
+        options: [
+            "A.信息传播快速化",
+            "B.社交方式多样化",
+            "C.思维方式单一化",
+            "D.商业模式创新化"
+        ],
+        answer: "C",
+        explanation: "",
+        score: 1
+    },
+    // ---------------------- 015套 单选（281-290题）----------------------
+    {
+        type: "单项选择题",
+        content: "在网站完善阶段，以下哪项操作不是必要的( )。",
+        options: [
+            "A.测试网站在不同浏览器上的兼容性",
+            "B.检查并修复死链",
+            "C.优化图片和视频文件",
+            "D.重新设计整个网站"
+        ],
+        answer: "D",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "小明通过短视频平台，把自己的知识和经验制作成视频分享给大家，这体现了互联网的（）",
+        options: [
+            "A.娱乐功能",
+            "B.学习交流功能",
+            "C.购物功能",
+            "D.远程控制功能"
+        ],
+        answer: "B",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "下列哪种行为属于“互联网+学习”模式？( )",
+        options: [
+            "A.纸质词典查单词",
+            "B.国家中小学智慧教育平台选修编程课",
+            "C.黑板抄写作业",
+            "D.图书馆借阅图书"
+        ],
+        answer: "B",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "智能家居中，温湿度传感器触发空调调节温度的过程是( )。",
+        options: [
+            "A.感知→传输→反馈",
+            "B.人工操作",
+            "C.随机响应",
+            "D.仅依赖云端计算"
+        ],
+        answer: "A",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "物联网数据的哪一特性能实现交通实时监控？( )",
+        options: [
+            "A.大量性",
+            "B.实时性",
+            "C.多样性",
+            "D.不完整性"
+        ],
+        answer: "B",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "在智能家庭环境监测与控制系统中，以下哪种传感器可用于检测室内有害气体浓度？( )",
+        options: [
+            "A.温度传感器",
+            "B.湿度传感器",
+            "C.气体传感器",
+            "D.光线传感器"
+        ],
+        answer: "C",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "某智慧农业基地利用无人机喷洒农药.除草，这是应用了( )技术。",
+        options: [
+            "A.人工智能",
+            "B.传感器",
+            "C.主控板",
+            "D.交换机"
+        ],
+        answer: "A",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "下列选项中属于智能家居产品的是( )。",
+        options: [
+            "A.智能音箱",
+            "B.扫地机器人",
+            "C.智能摄像头（带人脸识别）",
+            "D.以上选项都正确"
+        ],
+        answer: "D",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "去南宁旅游时，汽车导航能实时显示路况并推荐最快路线。这利用了大数据和人工智能的哪项能力( )",
+        options: [
+            "A.模拟人类情绪",
+            "B.创作诗歌文章",
+            "C.实时分析海量交通数据并预测",
+            "D.手动切换红绿灯"
+        ],
+        answer: "C",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "《国家反诈中心》APP作为官方工具，提供风险软件扫描.诈骗案例学习和实时预警功能，是个人信息防护的有效手段。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },
+    // ---------------------- 015套 判断（291-300题）----------------------
+    {
+        type: "判断题",
+        content: "IP地址错误会导致数据包无法到达目标设备。（）",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "目前，威胁我国网络安全的主要因素包括信息泄露.网络诈骗.木马病毒.黑客攻击等。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "蓝牙是一种近距离无线通信技术，可以用来连接手机和耳机。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "传感器不属于组成物联网的基本元素。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "在智慧社会中，个人隐私保护需通过法律规范.技术手段（如加密）和用户授权共同实现。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "物联网数据通常需要通过各种传感器实时采集，因此具有很高的时效性。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "人工智能技术可以做到车辆的精确识别，永远不会出错。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "人工智能中的实现方式包括搜索.推理.预测和模拟。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "人工智能是一种能够模拟人类智能行为的技术。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "在使用互联网时，以下哪项措施不是基本防护措施？( )",
+        options: [
+            "A.使用用户标识和密码",
+            "B.定期更换密码",
+            "C.使用杀毒软件",
+            "D.将所有个人信息公开"
+        ],
+        answer: "D",
+        explanation: "",
+        score: 1
+    },
+    // ---------------------- 016套 单选（301-310题）----------------------
+    {
+        type: "单项选择题",
+        content: "下列哪个选项属于“互联网+教育”（）",
+        options: [
+            "A.用无人机给农田精准播种",
+            "B.智能手环实时监测心率",
+            "C.在手机上随时学习名校课程",
+            "D.3D打印定制机械零件"
+        ],
+        answer: "C",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "新社交媒体平台使得人们的社交方式更加( )",
+        options: [
+            "A.单一化",
+            "B.多样化",
+            "C.私密化",
+            "D.固定化"
+        ],
+        answer: "B",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "按网络传输介质划分，计算机网络可分为有线网络和( )。",
+        options: [
+            "A.局域网",
+            "B.无线网络",
+            "C.广域网",
+            "D.城域网"
+        ],
+        answer: "B",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "农业生产中，物联网技术的应用( )。",
+        options: [
+            "A.无法准确获取农田环境信息",
+            "B.不能对农作物进行精准灌溉和施肥",
+            "C.实时监测农田环境和农作物生长状况",
+            "D.增加农业生产成本，降低收益"
+        ],
+        answer: "C",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "玉林市五彩田园某蔬菜基地使用物联网系统监控大棚环境，该系统不需要采集的数据是( )。",
+        options: [
+            "A.土壤湿度数据",
+            "B.游客进入大棚参观记录",
+            "C.棚内温度数据",
+            "D.棚内光照数据"
+        ],
+        answer: "B",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "对于物联网操作系统，自主可控意味着( )。",
+        options: [
+            "A.可以随意复制其他操作系统的功能",
+            "B.由本国独立开发，拥有自主知识产权",
+            "C.不需要与其他设备兼容",
+            "D.只注重安全性，不考虑用户体验"
+        ],
+        answer: "B",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "人工智能技术帮助人们更便捷地投入学习.生活和工作，以下哪项不是人工智能的应用？",
+        options: [
+            "A.语音助手",
+            "B.推荐系统",
+            "C.手动打字机",
+            "D.智能导航"
+        ],
+        answer: "C",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "不是智慧教育支撑技术的是。( )",
+        options: [
+            "A.物联网",
+            "B.大数据",
+            "C.云计算",
+            "D.自主学习"
+        ],
+        answer: "D",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "以下哪种技术是人工智能在医疗领域的应用？( )",
+        options: [
+            "A.自动驾驶",
+            "B.语音识别",
+            "C.智能医学影像分析",
+            "D.机器人技术"
+        ],
+        answer: "C",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "IP地址错误会导致数据包无法到达目标设备。（）",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },
+    // ---------------------- 016套 判断（311-320题）----------------------
+    {
+        type: "判断题",
+        content: "互联网可以让我们随时随地获取到各种信息，但同时也存在许多虚假和不准确的信息。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "依托互联网，我们可以将文字.图片.音频等不同类型的数据进行发布。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "维护网络安全，关乎国家安全,要依靠技术，不依靠我们每一个人。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "在物联门锁系统中，存储用户名和密码数据时，为保证安全性，不应采用明文存储。（ ）",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "物联网的普及不会对学生的学习方式产生影响，因为学习仍然依赖于传统的教学方法。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "物联网是推动大数据和人工智能等信息科技发展和普及不可或缺的重要组成部分。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "人工智能特指人形机器人。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "人工智能技术可以根据每个人的喜好，推送不同的商品。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "小区门禁系统的车牌识别运用了人工智能技术。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "以下哪个选项未体现“互联网+”情境？( )",
+        options: [
+            "A.在线课程学习",
+            "B.移动支付生活缴费",
+            "C.线下面对面交流",
+            "D.社交媒体互动"
+        ],
+        answer: "C",
+        explanation: "",
+        score: 1
+    },
+    // ---------------------- 017套 单选（321-330题）----------------------
+    {
+        type: "单项选择题",
+        content: "我们学习制作网页常用的语言是“超文本标记语言”，它的英文简称是( )",
+        options: [
+            "A.HTML",
+            "B.CSS",
+            "C.JavaScript",
+            "D.Python"
+        ],
+        answer: "A",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "以下哪项不是“互联网+教育”领域的创新应用？( )",
+        options: [
+            "A.在线教育平台",
+            "B.智能教室",
+            "C.虚拟现实教学",
+            "D.纸质教材"
+        ],
+        answer: "D",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "下列哪种行为属于“互联网+学习”模式？( )",
+        options: [
+            "A.纸质词典查单词",
+            "B.国家中小学智慧教育平台选修编程课",
+            "C.黑板抄写作业",
+            "D.图书馆借阅图书"
+        ],
+        answer: "B",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "物联网的普及对学习的影响包括：( )。",
+        options: [
+            "A.学生可以通过智能设备随时随地获取学习资源。",
+            "B.学生不再需要参加课堂学习。",
+            "C.学习内容完全由老师决定，学生无法自主选择。",
+            "D.学校将不再使用任何科技设备。"
+        ],
+        answer: "A",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "以下哪种设备不是物联网中的常见设备？( )",
+        options: [
+            "A.温度传感器",
+            "B.湿度传感器",
+            "C.光度传感器",
+            "D.打印机（仅用于本地打印功能）"
+        ],
+        answer: "D",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "在物联网实验中，用来采集室内温度数据的设备最可能是（ ）",
+        options: [
+            "A.LED 灯",
+            "B.温度传感器",
+            "C.路由器",
+            "D.电池"
+        ],
+        answer: "B",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "关于避免数据泄露，以下做法错误的是( )。",
+        options: [
+            "A.及时更新官方安全插件",
+            "B.对数据设置密码.验证码以及加密等方式进行保护",
+            "C.使用简单的密码或在多个平台上使用相同的密码",
+            "D.实施严格的访问控制"
+        ],
+        answer: "C",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "现今人工智能还不能完成( )。",
+        options: [
+            "A.自主训练的学习",
+            "B.快速精确的计算",
+            "C.复杂情感的理解",
+            "D.简单决策的建议"
+        ],
+        answer: "C",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "非接触式体温枪（额温枪）是我们常用的体温测试设备，它运用了( )技术感测体温？",
+        options: [
+            "A.亮度感测",
+            "B.红外感测",
+            "C.蓝牙感测",
+            "D.声音感测"
+        ],
+        answer: "B",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "我们登录“国家中小学智慧教育平台”查找需要的学习资源，这体现了“互联网+教育”的应用。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },
+    // ---------------------- 017套 判断（331-340题）----------------------
+    {
+        type: "判断题",
+        content: "使用互联网服务时，我们应当注意保护自己的个人信息，不随意泄露身份证号.银行卡号等内容。（ ）",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "定期将手机照片备份到云盘是防止数据丢失的有效方法之一。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "在线学习平台只能用于观看教学视频，不能进行互动交流。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "智能家居系统可以实现灯光.窗帘.空调等设备的联动控制，让居家生活更便捷。（）",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "物联网就是给物体加装信息传感.通信设备，让它们能联网并实现数据交换与智能控制的网络系统。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "物联网的应用主要有智能标签.智能监控和智能控制三种应用模式。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "汽车的自动驾驶功能是通过人工智能技术实现的。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "人工智能预测出行时，需要收集多组数据以建构多维度数据集。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "人工智能技术当前被广泛应用于语音识别.图片识别领域。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "互联网应用对现代社会的影响主要体现在哪些方面( )",
+        options: [
+            "A.提高信息获取效率",
+            "B.促进知识传播",
+            "C.改变人们的生活方式",
+            "D.以上都是"
+        ],
+        answer: "D",
+        explanation: "",
+        score: 1
+    },
+    // ---------------------- 018套 单选（341-350题）----------------------
+    {
+        type: "单项选择题",
+        content: "互联网应用对社会发展的积极影响不包括( )。",
+        options: [
+            "A.信息传播加快",
+            "B.推动公益传播",
+            "C.阻碍社会创新",
+            "D.商业模式变革"
+        ],
+        answer: "C",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "小亮在制订研学旅行计划时，用腾讯文档和同学一起修改行程表，这主要用到了互联网的（）应用功能。",
+        options: [
+            "A.单独编辑文件",
+            "B.多人在线协作",
+            "C.仅能传输图片",
+            "D.离线存储数据"
+        ],
+        answer: "B",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "下列哪项不属于网络暴力行为？ （ ）",
+        options: [
+            "A.在网络上辱骂他人",
+            "B.人肉搜索他人隐私",
+            "C.发布虚假谣言",
+            "D.在论坛发表学习心得"
+        ],
+        answer: "D",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "光敏传感器是物联网中常见的一种传感器，从功能上来说类似于人的（）。",
+        options: [
+            "A.鼻子",
+            "B.眼睛",
+            "C.嘴巴",
+            "D.耳朵"
+        ],
+        answer: "B",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "进行物联网实验时，必须遵守( )。",
+        options: [
+            "A.带电插拔线路",
+            "B.断电后连接设备",
+            "C.用湿手操作电路",
+            "D.随意丢弃元件"
+        ],
+        answer: "B",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "以下哪项不是物联网的基本组成元素？( )",
+        options: [
+            "A.传感器",
+            "B.执行器",
+            "C.控制器",
+            "D.传统媒体"
+        ],
+        answer: "D",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "智慧社会是集成了多种具有人工智能基础设施和服务的智能生态系统，以下哪项不是智慧社会的组成部分？( )",
+        options: [
+            "A.智能家居",
+            "B.智能交通",
+            "C.传统邮件",
+            "D.智能医疗"
+        ],
+        answer: "C",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "生活中，火车站 “刷脸进站” 利用的核心技术是( )",
+        options: [
+            "A.人脸识别技术",
+            "B.手写输入技术",
+            "C.无线充电技术",
+            "D.打印技术"
+        ],
+        answer: "A",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "以下哪种方式不属于介绍学校的数字化表现方式？( )",
+        options: [
+            "A.编写学校互联网百科词条",
+            "B.创作学校创意短视频",
+            "C.创建运维学校社交媒体",
+            "D.进行实地考察报告"
+        ],
+        answer: "D",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "常见的身份认证技术包括静态密码认证.动态口令认证.生物特征识别等。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },
+    // ---------------------- 018套 判断（351-360题）----------------------
+    {
+        type: "判断题",
+        content: "小红随意点击不明链接，这是信息安全意识淡薄的表现。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "制作网页时，使用的素材越多越好，不需要进行筛选。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "在互联网通信中，如果接收方不在线，则无法向其发送电子邮件。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "光传感器可用于控制路灯亮度。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "在物联系统设计算法时，不需要考虑实际应用场景，只要算法逻辑正确即可。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "互联网和物联网是相互独立的两个网络，没有关联。（ ）",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "人工智能在教育领域的应用包括智能辅导系统和在线课程推荐等。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "人工智能在医疗.教育等领域有巨大的应用潜力。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "智能家具系统（如通过语音指令调节灯光）属于人工智能的应用场景。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "小明在浏览网页时，发现有人在散布“某地出现新型未知病毒”的恐慌信息，但该信息没有官方来源。小明的正确做法是( )",
+        options: [
+            "A.赶紧转发到班级群，提醒同学注意安全",
+            "B.这是“独家新闻”，马上截图发朋友圈",
+            "C.私下联系发布者，询问是否可以付费获取更多信息",
+            "D.不信谣.不传谣，向老师或家长反映情况"
+        ],
+        answer: "D",
+        explanation: "",
+        score: 1
+    },
+    // ---------------------- 019套 单选（361-370题）----------------------
+    {
+        type: "单项选择题",
+        content: "( )年中国实现全功能接入国际互联网。",
+        options: [
+            "A.1988",
+            "B.1990",
+            "C.1994",
+            "D.1987"
+        ],
+        answer: "C",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "下列选项中，属于云存储应用的是( )",
+        options: [
+            "A.美图秀秀",
+            "B.百度网盘",
+            "C.WPS文字",
+            "D.内存卡"
+        ],
+        answer: "B",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "小丽在微信朋友圈看到这样一则信息：“商家回赠用户1000份礼品，先到先得，赶紧扫码领。”小丽应该( )",
+        options: [
+            "A.马上扫码，领取奖品",
+            "B.转发该信息给亲朋好友",
+            "C.拒绝扫码，预防个人信息泄漏和财产损失",
+            "D.邀请同学们一起扫码领取奖品"
+        ],
+        answer: "C",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "小华家的智能门锁支持“刷卡开门”和“刷脸开门”两种方式，其中刷脸开门主要使用了哪种物联网技术？（）",
+        options: [
+            "A.人脸识别",
+            "B.射频识别（RFID）",
+            "C.蓝牙传输",
+            "D.温湿度传感"
+        ],
+        answer: "A",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "物联网普及对环境保护的潜在影响是：( )。",
+        options: [
+            "A.增加污染",
+            "B.提高资源利用率",
+            "C.减少绿化",
+            "D.无关紧要"
+        ],
+        answer: "B",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "互联网主要实现的是人与人.人与信息之间的连接，而物联网强调的是( )。",
+        options: [
+            "A.物与物.人与物的连接",
+            "B.仅机器与机器的连接",
+            "C.信息与信息的连接",
+            "D.动物与动物的连接"
+        ],
+        answer: "A",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "孙园园同学发现一些宾馆的玻璃门，当人靠近时，门自动打开。在学习了机器人的有关知识后才知道，上面装有一个( )。",
+        options: [
+            "A.压力传感器",
+            "B.重力传感器",
+            "C.湿度传感器",
+            "D.红外传感器"
+        ],
+        answer: "D",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "下列哪项不是人工智能典型应用？( )",
+        options: [
+            "A.自动驾驶汽车",
+            "B.手动打字机",
+            "C.语音识别系统",
+            "D.无人机飞行"
+        ],
+        answer: "B",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "人工智能预测出行的优势不包括以下哪一项？( )",
+        options: [
+            "A.提高预测准确性",
+            "B.减少出行时间",
+            "C.增加交通拥堵",
+            "D.提供个性化出行建议"
+        ],
+        answer: "C",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "常用的网络安全防护措施包括设置系统登录密码.安装系统安全补丁.使用安全防护软件等。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },
+    // ---------------------- 019套 判断（371-380题）----------------------
+    {
+        type: "判断题",
+        content: "在线教育和远程医疗是互联网对社会发展创新价值的典型体现。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "在计算机网络中，IP地址用于唯一标识网络中的设备。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "北斗卫星导航系统（简称北斗系统）是我国自主研发.独立运行的卫星导航系统。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "物联网中的数据采集.处理.反馈控制等功能与人工智能技术无关。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "自主可控技术在物联网中的意义是降低成本。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "使用动态的验证码是一种安全的技术验证。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "人工智能可以自我学习和改进，无需人类干预。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "未来智能场景畅想中，不需要考虑产品的成本和市场。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "智能手机的语音助手（如 Siri.小爱同学）属于人工智能的应用。（ ）",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "《中华人民共和国网络安全法》规定，网络运营者收集.使用个人信息应当遵循的原则是（）",
+        options: [
+            "A.随意收集",
+            "B.合法.正当.必要",
+            "C.只收集不使用",
+            "D.未经告知收集"
+        ],
+        answer: "B",
+        explanation: "",
+        score: 1
+    },
+    // ---------------------- 020套 单选（381-390题）----------------------
+    {
+        type: "单项选择题",
+        content: "互联网的起源可以追溯到哪个国家( )。",
+        options: [
+            "A.中国",
+            "B.美国",
+            "C.英国",
+            "D.法国"
+        ],
+        answer: "B",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "下列哪项最能体现互联网对医疗行业的创新潜力？( )",
+        options: [
+            "A.纸质病历存档",
+            "B.人工排队挂号",
+            "C.5G远程手术",
+            "D.手工药品分装"
+        ],
+        answer: "C",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "下列哪项属于“互联网+教育”的应用？（ ）",
+        options: [
+            "A.网络购物",
+            "B.在线课堂",
+            "C.智能灌溉",
+            "D.工业互联网"
+        ],
+        answer: "B",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "某智能水杯可以实时显示杯中水的温度，该智能水杯所采用的传感器是( )。",
+        options: [
+            "A.压力传感器",
+            "B.红外传感器",
+            "C.温度传感器",
+            "D.重力传感器"
+        ],
+        answer: "C",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "物联网实验中，接收来自远程服务器的数据并处理，这一过程主要涉及到哪个环节？( )",
+        options: [
+            "A.数据采集",
+            "B.应用服务",
+            "C.数据处理与分析",
+            "D.数据展示"
+        ],
+        answer: "C",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "以下哪个是物联网面临的安全挑战？( )",
+        options: [
+            "A.数据泄露",
+            "B.网络攻击",
+            "C.数据篡改",
+            "D.以上都是"
+        ],
+        answer: "D",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "对于无人机互联表演，以下说法错误的是( )。",
+        options: [
+            "A.体现了新兴技术在表演领域的应用",
+            "B.不需要任何编程控制，就能实现复杂动作",
+            "C.可以展示科技自主可控创新的成果",
+            "D.能让人们感受科技带来的变革"
+        ],
+        answer: "B",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "下列应用中，使用了人工智能技术的是( )。",
+        options: [
+            "A.人脸识别门禁系统验证身份",
+            "B.用手机查看图片",
+            "C.用水银温度计测量体温",
+            "D.用手机播放本地视频"
+        ],
+        answer: "A",
+        explanation: "",
+        score: 1
+    },    {
+        type: "单项选择题",
+        content: "下列哪项不是人工智能典型应用？( )",
+        options: [
+            "A.自动驾驶汽车",
+            "B.手动打字机",
+            "C.语音识别系统",
+            "D.无人机飞行"
+        ],
+        answer: "B",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "信息意识要求我们在获取信息时，学会辨别有效信息与无效信息.真实信息与虚假信息。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },
+    // ---------------------- 020套 判断（391-400题）----------------------
+    {
+        type: "判断题",
+        content: "互联网带来的新媒体.新社交.新资源对学习和生活产生了深远的影响。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "在互联网上，所有的数据都是公开透明的，不需要进行安全防护。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "搜索引擎获取信息只能通过网络爬虫自动获取。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "共享单车.共享充电宝方便了人们的生活，只要共享的都可以尽情使用，不用爱惜。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "物联网具有全面感知.可靠传输.智能处理三大特征。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "物联网数据的处理可以完全忽视数据的质量，只关注数据的量。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "人工智能的发展需要遵循伦理规范，保障人类的隐私和安全。（ ）",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "在智慧社会建设中，人工智能的发展不需要考虑伦理道德约束。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "N",
+        explanation: "",
+        score: 1
+    },    {
+        type: "判断题",
+        content: "人工智能在医疗.教育等领域有巨大的应用潜力。( )",
+        options: [
+            "Y",
+            "N"
+        ],
+        answer: "Y",
+        explanation: "",
+        score: 1
+    }
+];
+        
+        // ************************ 题目数据结束 ************************
+
+        // 全局状态管理：记录每题作答结果（0=未答，1=正确，-1=错误）
+        let answerStatus = new Array(questions.length).fill(0);
+        // DOM元素获取
+        const elAllQuestions = document.getElementById('all-questions');
+        const elTotalQuestions = document.getElementById('total-questions');
+        const elAnsweredNum = document.getElementById('answered-num');
+        const elScore = document.getElementById('score');
+        const elTotalScore = document.getElementById('total-score');
+        const elCorrectNum = document.getElementById('correct-num');
+        const elAccuracy = document.getElementById('accuracy');
+
+        // 页面初始化
+        window.onload = function() {
+            renderAllQuestionsWithIds(); // 渲染所有题目并添加ID
+            generatePaperList();         // 生成试卷目录
+            calcTotalScore();            // 计算总分
+            updateScoreBoard();          // 更新计分板
+        };
+
+        // 核心：渲染所有题目到页面
+        function renderAllQuestions() {
+            elAllQuestions.innerHTML = '';
+            elTotalQuestions.innerText = questions.length;
+
+            questions.forEach((q, idx) => {
+                // 创建题目卡片
+                const card = document.createElement('div');
+                card.className = 'question-card';
+                // 组装卡片内容
+                card.innerHTML = `
+                    <span class="question-type">${q.type}</span>
+                    <div class="question-content">
+                        <span class="question-no">第${idx+1}题</span>${q.content}
+                    </div>
+                    <div class="options" id="options-${idx}">
+                        ${q.options.map(opt => {
+                            const optKey = opt.charAt(0);
+                            return `
+                                <div class="option-item">
+                                    <input type="radio" name="opt-${idx}" id="opt-${idx}-${optKey}" value="${optKey}" ${answerStatus[idx] !== 0 ? 'disabled' : ''}>
+                                    <label for="opt-${idx}-${optKey}">${opt}</label>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                    <div class="feedback" id="feedback-${idx}"></div>
+                    <div class="btn-group">
+                        <button class="btn btn-submit" onclick="checkAnswer(${idx})" ${answerStatus[idx] !== 0 ? 'disabled' : ''}>提交答案</button>
+                        <button class="btn btn-reset" onclick="resetAnswer(${idx})">重置选择</button>
+                    </div>
+                `;
+                elAllQuestions.appendChild(card);
+            });
+        }
+
+        // 核心：检查指定题目的答案
+        function checkAnswer(idx) {
+            const q = questions[idx];
+            // 获取选中的选项
+            const selectedOpt = document.querySelector(`input[name="opt-${idx}"]:checked`);
+            const elFeedback = document.getElementById(`feedback-${idx}`);
+            const elOptions = document.getElementsByName(`opt-${idx}`);
+            const elSubmitBtn = document.querySelector(`.question-card:nth-child(${idx+1}) .btn-submit`);
+
+            // 未选择选项提示
+            if (!selectedOpt) {
+                elFeedback.className = 'feedback incorrect';
+                elFeedback.innerText = '请先选择一个选项再提交！';
+                elFeedback.style.display = 'block';
+                return;
+            }
+
+            // 判分逻辑
+            const userAns = selectedOpt.value;
+            if (userAns === q.answer) {
+                // 答对
+                elFeedback.className = 'feedback correct';
+                elFeedback.innerText = '回答正确！获得' + q.score + '分';
+                answerStatus[idx] = 1;
+            } else {
+                // 答错
+                elFeedback.className = 'feedback incorrect';
+                elFeedback.innerText = '回答错误！正确答案：' + q.answer + '，本题得0分';
+                answerStatus[idx] = -1;
+            }
+            
+            // 显示答案解释
+            if (q.explanation && q.explanation.trim() !== '') {
+                elFeedback.innerHTML += '<br><span class="explanation">📖 解析：' + q.explanation + '</span>';
+            }
+
+            // 展示反馈+禁用选项+禁用提交按钮
+            elFeedback.style.display = 'block';
+            elOptions.forEach(opt => opt.disabled = true);
+            elSubmitBtn.disabled = true;
+            // 更新计分板
+            updateScoreBoard();
+        }
+
+        // 重置指定题目的作答状态
+        function resetAnswer(idx) {
+            const elOptions = document.getElementsByName(`opt-${idx}`);
+            const elFeedback = document.getElementById(`feedback-${idx}`);
+            const elSubmitBtn = document.querySelector(`.question-card:nth-child(${idx+1}) .btn-submit`);
+
+            // 恢复选项状态
+            elOptions.forEach(opt => {
+                opt.checked = false;
+                opt.disabled = false;
+            });
+            // 隐藏反馈
+            elFeedback.style.display = 'none';
+            elFeedback.className = 'feedback';
+            // 启用提交按钮+重置作答状态
+            elSubmitBtn.disabled = false;
+            answerStatus[idx] = 0;
+            // 更新计分板
+            updateScoreBoard();
+        }
+
+        // 计算总分
+        function calcTotalScore() {
+            const total = questions.reduce((sum, q) => sum + q.score, 0);
+            elTotalScore.innerText = total;
+        }
+
+        // 更新计分板（得分、正确率、已答题数等）
+        function updateScoreBoard() {
+            const total = Number(elTotalScore.innerText);
+            let answered = 0, correct = 0, score = 0;
+
+            // 遍历统计数据
+            answerStatus.forEach((status, idx) => {
+                if (status !== 0) answered++; // 已答题数
+                if (status === 1) {           // 做对题数+得分
+                    correct++;
+                    score += questions[idx].score;
+                }
+            });
+
+            // 计算正确率（避免除以0）
+            const accuracy = total === 0 ? 0 : (score / total) * 100;
+
+            // 更新页面显示
+            elAnsweredNum.innerText = answered;
+            elCorrectNum.innerText = correct;
+            elScore.innerText = score;
+            elAccuracy.innerText = accuracy.toFixed(1) + '%';
+        }
+
+        // 生成试卷目录
+        function generatePaperList() {
+            const paperList = document.getElementById('paper-list');
+            paperList.innerHTML = '';
+
+            // 试卷列表
+            const papers = ['001', '002', '003', '004', '005', '006', '007', '008', '009', '010', '011', '012', '013', '014', '015', '016', '017', '018', '019', '020'];
+
+            papers.forEach(paper => {
+                const paperItem = document.createElement('div');
+                paperItem.className = 'paper-item';
+                paperItem.innerText = `第${paper}套`;
+                paperItem.onclick = function() {
+                    // 跳转到对应试卷
+                    const paperElement = document.getElementById(`paper-${paper}`);
+                    if (paperElement) {
+                        paperElement.scrollIntoView({ behavior: 'smooth' });
+                        
+                        // 更新活动状态
+                        document.querySelectorAll('.paper-item').forEach(item => {
+                            item.classList.remove('active');
+                        });
+                        this.classList.add('active');
+                    }
+                };
+                paperList.appendChild(paperItem);
+            });
+        }
+
+        // 修改renderAllQuestions函数，为每套试卷的第一题添加唯一ID
+        function renderAllQuestionsWithIds() {
+            elAllQuestions.innerHTML = '';
+            elTotalQuestions.innerText = questions.length;
+
+            // 试卷起始位置映射
+            const paperStarts = {
+                '001': 0, '002': 20, '003': 40, '004': 60, '005': 80,
+                '006': 100, '007': 120, '008': 140, '009': 160, '010': 180,
+                '011': 200, '012': 219, '013': 239, '014': 259, '015': 279,
+                '016': 299, '017': 319, '018': 339, '019': 359, '020': 379
+            };
+
+            questions.forEach((q, idx) => {
+                // 创建题目卡片
+                const card = document.createElement('div');
+                card.className = 'question-card';
+                
+                // 为每套试卷的第一题添加唯一ID
+                for (const [paper, startIdx] of Object.entries(paperStarts)) {
+                    if (idx === startIdx) {
+                        card.id = `paper-${paper}`;
+                        break;
+                    }
+                }
+                
+                // 组装卡片内容
+                card.innerHTML = `
+                    <span class="question-type">${q.type}</span>
+                    <div class="question-content">
+                        <span class="question-no">第${idx+1}题</span>${q.content}
+                    </div>
+                    <div class="options" id="options-${idx}">
+                        ${q.options.map(opt => {
+                            const optKey = opt.charAt(0);
+                            return `
+                                <div class="option-item">
+                                    <input type="radio" name="opt-${idx}" id="opt-${idx}-${optKey}" value="${optKey}" ${answerStatus[idx] !== 0 ? 'disabled' : ''}>
+                                    <label for="opt-${idx}-${optKey}">${opt}</label>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                    <div class="feedback" id="feedback-${idx}"></div>
+                    <div class="btn-group">
+                        <button class="btn btn-submit" onclick="checkAnswer(${idx})" ${answerStatus[idx] !== 0 ? 'disabled' : ''}>提交答案</button>
+                        <button class="btn btn-reset" onclick="resetAnswer(${idx})">重置选择</button>
+                    </div>
+                `;
+                
+                elAllQuestions.appendChild(card);
+            });
+        }
+    </script>
+</body>
+</html>
